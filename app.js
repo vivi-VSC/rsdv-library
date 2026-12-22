@@ -40,9 +40,18 @@ const STATE = {
 };
 
 // Столбцы А–К слева направо, строки 1–6 сверху вниз
-const SHELF_COLS = ['А','Б','В','Г','Д','Е','Ж','З','И','Й','К'];
+const SHELF_COLS = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ё', 'Ж', 'З', 'И', 'Й', 'К'];
 const SHELF_ROWS = [1, 2, 3, 4, 5, 6];
-const MISSING_SHELVES = new Set([]); // при необходимости добавьте коды вроде 'В2', 'Д4'
+const MISSING_SHELVES = new Set([
+  'А2', 'А3', 'А4', 'А5', 'А6',
+  'Б2', 'Б3', 'Б4', 'Б5', 'Б6',
+  'В2', 'В3', 'В4', 'В5', 'В6',
+  'Д3', 'Е3',
+  'Ё5', 'Ё6',
+  'Ж5', 'Ж6',
+  'И3', 'И4', 'И5', 'И6',
+  'Й3', 'Й4', 'Й5', 'Й6',
+]);
 const BOOK_COLORS = ['#c0392b','#e74c3c','#1d4ed8','#2980b9','#3498db','#27ae60','#10b981','#f39c12','#e67e22','#8e44ad','#0f766e','#0369a1'];
 
 let carouselSlide = 0, carouselTimer = null;
@@ -415,32 +424,51 @@ function switchChatMode(mode){
   subscribeActiveChat();
 }
 
-function selectDirectChat(uid){
-  APP.chatMode='direct';
-  APP.activeChatUserId=uid;
-  document.getElementById('chatTabGeneral').classList.remove('active');
-  document.getElementById('chatTabDirect').classList.add('active');
+function selectDirectChat(uid) {
+  APP.chatMode = 'direct';
+  APP.activeChatUserId = String(uid);
+  document.getElementById('chatTabGeneral')?.classList.remove('active');
+  document.getElementById('chatTabDirect')?.classList.add('active');
   renderColleaguesList();
   subscribeActiveChat();
+  document.querySelector('.chat-col')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function subscribeActiveChat(){
-  if(APP.chatUnsub){ APP.chatUnsub(); APP.chatUnsub=null; }
-  const header=document.getElementById('chatHeader');
-  const box=document.getElementById('chatMessages');
-  const fb=fbCtx();
-  if(APP.chatMode==='general'){
-    header.innerHTML='<i data-lucide="users"></i><span>Общий чат отдела</span>';
-    if(!fb) return;
-    const q=fb.api.query(fb.api.collection(fb.db,'team_messages'),fb.api.orderBy('ts','desc'),fb.api.limit(30));
-    APP.chatUnsub=fb.api.onSnapshot(q,snap=>renderChatList(snap.docs.map(d=>d.data()).reverse()));
+function subscribeActiveChat() {
+  if (APP.chatUnsub) { APP.chatUnsub(); APP.chatUnsub = null; }
+  const header = document.getElementById('chatHeader');
+  const box = document.getElementById('chatMessages');
+  const fb = fbCtx();
+  if (!header || !box) return;
+
+  if (APP.chatMode === 'general') {
+    header.innerHTML = '<i data-lucide="users"></i><span>Общий чат отдела</span>';
+    if (!fb) return;
+    const q = fb.api.query(fb.api.collection(fb.db, 'team_messages'), fb.api.orderBy('ts', 'desc'), fb.api.limit(30));
+    APP.chatUnsub = fb.api.onSnapshot(q, snap => {
+      const msgs = snap.docs.map(d => d.data()).reverse();
+      renderChatList(msgs);
+    });
   } else {
-    const peer=getEmployeeById(APP.activeChatUserId);
-    header.innerHTML=`<i data-lucide="message-circle"></i><span>${peer?esc(employeeFullName(peer)):'Выберите коллегу'}</span>`;
-    if(!fb || !peer) { box.innerHTML='<div class="chat-empty">Выберите сотрудника слева</div>'; return; }
-    const pairId=[APP.currentUserId,peer.id].sort().join('__');
-    const q=fb.api.query(fb.api.collection(fb.db,'direct_messages'),fb.api.where('pairId','==',pairId),fb.api.orderBy('ts','desc'),fb.api.limit(30));
-    APP.chatUnsub=fb.api.onSnapshot(q,snap=>renderChatList(snap.docs.map(d=>d.data()).reverse()));
+    const peer = getEmployeeById(APP.activeChatUserId);
+    header.innerHTML = `<i data-lucide="message-circle"></i><span>${peer ? esc(employeeFullName(peer)) : 'Выберите коллегу'}</span>`;
+    if (!fb || !peer) {
+      box.innerHTML = '<div class="chat-empty">Выберите сотрудника слева</div>';
+      lucide.createIcons();
+      return;
+    }
+    const pairId = [String(APP.currentUserId), String(peer.id)].sort().join('__');
+    const q = fb.api.query(fb.api.collection(fb.db, 'direct_messages'), fb.api.where('pairId', '==', pairId));
+    APP.chatUnsub = fb.api.onSnapshot(q, snap => {
+      const msgs = snap.docs
+        .map(d => d.data())
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0))
+        .slice(-30);
+      renderChatList(msgs);
+    }, err => {
+      console.warn('direct_messages snapshot:', err);
+      showToast('Ошибка загрузки личного чата', 'error');
+    });
   }
   lucide.createIcons();
 }
