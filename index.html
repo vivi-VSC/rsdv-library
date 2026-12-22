@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Система Учёта — ЦДО «Россия с вами»</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;600;700;800&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<button class="hamburger" id="menuToggle" onclick="toggleMobileMenu()" aria-label="Открыть меню">
+  <i data-lucide="menu"></i>
+</button>
+<div class="nav-overlay" id="navOverlay" onclick="toggleMobileMenu()"></div>
+
+<!-- ══════════ БОКОВАЯ НАВИГАЦИЯ ══════════ -->
+<nav class="main-nav" id="mainNav">
+  <div class="nav-logo">
+    <div class="logo-icon"><i data-lucide="book-open"></i></div>
+    <div><span class="logo-title">ЦДО</span><span class="logo-sub">Россия с вами</span></div>
+  </div>
+
+  <div class="nav-account" id="navAccountBtn" onclick="switchScreen('account-screen')">
+    <div class="nav-avatar" id="navAvatarDisplay">АС</div>
+    <div>
+      <span class="nav-acc-name" id="navUserName">Загрузка…</span>
+      <span class="nav-acc-role" id="navUserRole">Сотрудник</span>
+    </div>
+  </div>
+
+  <div class="nav-menu">
+    <button class="nav-btn active" id="btn-dashboard" onclick="switchScreen('dashboard-screen')">
+      <i data-lucide="home"></i><span>Главная</span>
+    </button>
+    <button class="nav-btn" id="btn-shelf" onclick="switchScreen('shelf-screen')">
+      <i data-lucide="library"></i><span>Стеллаж</span>
+    </button>
+    <button class="nav-btn" id="btn-tasks" onclick="switchScreen('tasks-screen')">
+      <i data-lucide="check-square"></i><span>Задачи</span>
+      <span class="nav-badge" id="tasksBadge"></span>
+    </button>
+    <button class="nav-btn" id="btn-calendar" onclick="switchScreen('calendar-screen')">
+      <i data-lucide="calendar"></i><span>Календарь</span>
+    </button>
+    <button class="nav-btn" id="btn-readers" onclick="switchScreen('readers-screen')">
+      <i data-lucide="users"></i><span>Читатели</span>
+    </button>
+    <button class="nav-btn" id="btn-notes" onclick="switchScreen('notes-screen')">
+      <i data-lucide="sticky-note"></i><span>Заметки</span>
+    </button>
+    <button class="nav-btn" id="btn-reports" onclick="switchScreen('reports-screen')">
+      <i data-lucide="bar-chart-3"></i><span>Отчётность</span>
+    </button>
+  </div>
+
+  <div class="nav-footer">
+    <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">
+      <i data-lucide="moon" id="themeIcon"></i>
+      <span id="themeLabel">Тёмная тема</span>
+    </button>
+    <button class="theme-btn" onclick="logoutUser()">
+      <i data-lucide="log-out"></i>
+      <span>Выйти</span>
+    </button>
+    <span class="nav-version">v1.4 · РБДЮ</span>
+  </div>
+</nav>
+
+<!-- ══════════ ОСНОВНОЙ КОНТЕНТ ══════════ -->
+<main class="content-wrap">
+
+  <!-- ─── ДАШБОРД ─── -->
+  <div id="dashboard-screen" class="screen active">
+    <header class="top-header">
+      <div class="header-left">
+        <div class="header-emblem"><i data-lucide="landmark"></i></div>
+        <div>
+          <h1 class="header-title">ЦДО «Россия с вами»</h1>
+          <p class="header-sub">РБДЮ им. Касымалы Баялинова</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="datetime-block">
+          <span id="timeDisplay" class="time-text">00:00:00</span>
+          <span id="dateDisplay" class="date-text">Загрузка…</span>
+        </div>
+        <button class="notif-btn" onclick="switchScreen('tasks-screen')" aria-label="Уведомления о задачах">
+          <i data-lucide="bell"></i><span class="notif-dot" id="notifDot"></span>
+        </button>
+      </div>
+    </header>
+
+    <div id="reminderBanner" class="reminder-banner hidden"></div>
+
+    <div class="dashboard-grid">
+      <div class="card events-card">
+        <h3 class="card-title"><i data-lucide="calendar-days"></i>Ближайшие события</h3>
+        <div class="carousel-wrap">
+          <button class="car-btn" onclick="prevSlide(event)" aria-label="Предыдущее событие"><i data-lucide="chevron-left"></i></button>
+          <div class="carousel-viewport"><div class="carousel-track" id="carouselTrack">
+            <div class="carousel-slide"><span class="event-tag">Завтра, 15:00</span><h4>Киноклуб</h4><p>Обсуждение фильма. Ответственный: Салтанат</p></div>
+            <div class="carousel-slide"><span class="event-tag">27 Мая, 12:00</span><h4>День библиотек</h4><p>Квест, Kahoot, робототехника</p></div>
+            <div class="carousel-slide"><span class="event-tag">Суббота, 14:00</span><h4>STEM-урок</h4><p>История Америки. Подготовить материалы</p></div>
+          </div></div>
+          <button class="car-btn" onclick="nextSlide(event)" aria-label="Следующее событие"><i data-lucide="chevron-right"></i></button>
+        </div>
+      </div>
+
+      <div class="card matrix-card">
+        <h3 class="card-title"><i data-lucide="layout-grid"></i>Матрица задач</h3>
+        <div class="matrix-grid">
+          <div class="mq mq-red" onclick="filterTasksByQuad('q1')"><span class="mq-dot"></span><strong>Важно · Срочно</strong><p id="cnt-q1">—</p></div>
+          <div class="mq mq-blue" onclick="filterTasksByQuad('q2')"><span class="mq-dot"></span><strong>Важно · Не срочно</strong><p id="cnt-q2">—</p></div>
+          <div class="mq mq-yellow" onclick="filterTasksByQuad('q3')"><span class="mq-dot"></span><strong>Не важно · Срочно</strong><p id="cnt-q3">—</p></div>
+          <div class="mq mq-green" onclick="filterTasksByQuad('q4')"><span class="mq-dot"></span><strong>Не важно · Не срочно</strong><p id="cnt-q4">—</p></div>
+        </div>
+      </div>
+
+      <div class="card quick-card">
+        <h3 class="card-title"><i data-lucide="zap"></i>Быстрые действия</h3>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="switchScreen('shelf-screen')"><i data-lucide="book-plus"></i><span>Добавить книгу</span></button>
+          <button class="quick-btn" onclick="openAddReaderModal()"><i data-lucide="user-plus"></i><span>Новый читатель</span></button>
+          <button class="quick-btn" onclick="openAddTaskModal()"><i data-lucide="clipboard-plus"></i><span>Новая задача</span></button>
+          <button class="quick-btn" onclick="switchScreen('notes-screen')"><i data-lucide="sticky-note"></i><span>Личные заметки</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── АККАУНТ И ЧАТ ─── -->
+  <div id="account-screen" class="screen">
+    <div class="account-layout">
+      <div class="profile-panel card">
+        <div class="profile-photo-wrap">
+          <div class="profile-photo" id="profilePhotoDisplay">
+            <span id="profileInitials">АС</span>
+            <img id="profilePhotoImg" src="" alt="" class="hidden-el">
+          </div>
+          <label class="photo-upload-btn" title="Загрузить фото">
+            <i data-lucide="camera"></i>
+            <input type="file" accept="image/*" id="profilePhotoInput" onchange="uploadProfilePhoto(event)" class="hidden-el">
+          </label>
+        </div>
+
+        <div class="profile-info" id="profileViewMode">
+          <h2 id="pv-name">—</h2>
+          <span class="profile-position" id="pv-position">—</span>
+          <div class="profile-meta">
+            <div class="meta-row"><i data-lucide="cake"></i><span id="pv-birth">—</span></div>
+            <div class="meta-row"><i data-lucide="phone"></i><span id="pv-phone">—</span></div>
+            <div class="meta-row"><i data-lucide="mail"></i><span id="pv-email">—</span></div>
+            <div class="meta-row"><i data-lucide="briefcase"></i><span id="pv-since">—</span></div>
+          </div>
+          <button class="btn-edit-profile" onclick="toggleProfileEdit(true)"><i data-lucide="edit-2"></i> Редактировать</button>
+        </div>
+
+        <div class="profile-edit hidden" id="profileEditMode">
+          <div class="edit-row"><label>ФИО</label><input id="pe-name" class="field-input" type="text"></div>
+          <div class="edit-row"><label>Должность</label><input id="pe-position" class="field-input" type="text"></div>
+          <div class="edit-row"><label>Дата рождения</label><input id="pe-birth" class="field-input" type="date"></div>
+          <div class="edit-row"><label>Телефон</label><input id="pe-phone" class="field-input" type="text"></div>
+          <div class="edit-row"><label>Email</label><input id="pe-email" class="field-input" type="email"></div>
+          <div class="edit-actions">
+            <button class="btn-cancel" onclick="toggleProfileEdit(false)">Отмена</button>
+            <button class="btn-save-profile" onclick="saveProfile()"><i data-lucide="check"></i> Сохранить</button>
+          </div>
+        </div>
+
+        <div class="profile-charts">
+          <h4 class="charts-title">Прогресс задач</h4>
+          <div class="charts-row">
+            <div class="donut-wrap"><div id="donutChart"></div><p>Общий %</p></div>
+            <div class="bars-wrap" id="taskBars"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="colleagues-panel">
+        <div class="colleagues-header">
+          <h3 class="card-title card-title-flush"><i data-lucide="message-square"></i> Коллеги и чат</h3>
+          <div class="chat-mode-tabs">
+            <button class="rtab active" id="chatTabGeneral" onclick="switchChatMode('general')">Общий чат</button>
+            <button class="rtab" id="chatTabDirect" onclick="switchChatMode('direct')">Личные чаты</button>
+          </div>
+        </div>
+        <div class="colleagues-chat-layout">
+          <div class="colleagues-list-col" id="colleaguesGrid"></div>
+          <div class="chat-col">
+            <div class="chat-header" id="chatHeader">
+              <i data-lucide="message-circle"></i>
+              <span>Общий чат отдела</span>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <form class="chat-input-row" id="chatInputRow" onsubmit="sendChatMessage(event)">
+              <input type="text" id="chatInput" class="field-input" placeholder="Написать сообщение, задачу или отчёт…" autocomplete="off">
+              <button type="submit" class="chat-send-btn" aria-label="Отправить сообщение"><i data-lucide="send"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ЛИЧНЫЕ ЗАМЕТКИ (ДОСКА С НИТКАМИ) ─── -->
+  <div id="notes-screen" class="screen">
+    <div class="notes-topbar card">
+      <div class="notes-controls">
+        <button class="btn-add" onclick="createNoteCard('sticky')"><i data-lucide="sticky-note"></i> + Стикер</button>
+        <button class="btn-cancel" onclick="createNoteCard('a4')"><i data-lucide="file-text"></i> + Лист А4</button>
+        <div class="notes-palette" title="Цвет нового стикера">
+          <button class="swatch active" data-color="#fef08a" style="background:#fef08a" onclick="selectNoteColor(this)"></button>
+          <button class="swatch" data-color="#fbcfe8" style="background:#fbcfe8" onclick="selectNoteColor(this)"></button>
+          <button class="swatch" data-color="#bae6fd" style="background:#bae6fd" onclick="selectNoteColor(this)"></button>
+          <button class="swatch" data-color="#bbf7d0" style="background:#bbf7d0" onclick="selectNoteColor(this)"></button>
+          <button class="swatch" data-color="#ddd6fe" style="background:#ddd6fe" onclick="selectNoteColor(this)"></button>
+          <button class="swatch" data-color="#fed7aa" style="background:#fed7aa" onclick="selectNoteColor(this)"></button>
+        </div>
+      </div>
+      <div class="notes-controls">
+        <button class="btn-cancel" id="threadModeBtn" onclick="toggleThreadMode()"><i data-lucide="git-branch"></i> Связать ниткой</button>
+        <select id="threadColorSelect" class="field-input field-input-narrow" title="Цвет нитки">
+          <option value="#ef4444">Красная нить</option>
+          <option value="#2563eb">Синяя нить</option>
+          <option value="#16a34a">Зелёная нить</option>
+          <option value="#eab308">Жёлтая нить</option>
+          <option value="#0f172a">Чёрная нить</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="corkboard-wrap card">
+      <svg id="notesThreadsSvg" class="notes-svg-layer"></svg>
+      <div id="notesBoard" class="notes-board"></div>
+    </div>
+  </div>
+
+  <!-- ─── СТЕЛЛАЖ ─── -->
+  <div id="shelf-screen" class="screen">
+    <div class="shelf-layout">
+      <div class="shelf-left">
+        <div class="shelf-topbar card">
+          <div>
+            <h2 class="shelf-main-title"><i data-lucide="library"></i> Стеллаж книг</h2>
+            <p class="shelf-subtitle">Столбцы А–К · Ряды 1–6</p>
+          </div>
+          <div class="shelf-legend">
+            <span class="leg"><span class="leg-dot occ"></span>Занято</span>
+            <span class="leg"><span class="leg-dot emp"></span>Свободно</span>
+          </div>
+        </div>
+        <div class="shelf-search-bar card">
+          <div class="search-wrap">
+            <i data-lucide="search" class="si"></i>
+            <input type="text" id="shelfSearchInput" class="search-field" placeholder="Поиск по названию, автору, ББК…" oninput="filterShelfMatrix()">
+            <button class="search-x hidden" id="searchClearBtn" onclick="clearSearch()" aria-label="Очистить поиск"><i data-lucide="x"></i></button>
+          </div>
+        </div>
+        <div class="shelf-scroll-wrap card">
+          <div class="shelf-matrix-grid" id="shelfMatrix"></div>
+        </div>
+      </div>
+
+      <div class="shelf-right card" id="shelfRightPanel">
+        <h3 class="panel-title"><i data-lucide="book-plus"></i> Добавить книгу</h3>
+        <div class="shelf-selected-info" id="shelfSelectedInfo">
+          <p class="shelf-hint">← Выберите полку на стеллаже</p>
+        </div>
+        <div id="shelfAddForm" class="hidden">
+          <div class="selected-shelf-badge"><i data-lucide="map-pin"></i> Полка: <strong id="selectedShelfCode">—</strong></div>
+          <div class="shelf-books-on-panel" id="shelfBooksOnPanel"></div>
+          <hr class="panel-divider">
+          <h4 class="panel-subtitle">Новая книга</h4>
+          <div class="form-row"><label>Название *</label><input id="bookTitleInput" class="field-input" type="text" placeholder="Полное название книги"></div>
+          <div class="form-row"><label>Автор *</label><input id="bookAuthorInput" class="field-input" type="text" placeholder="ФИО автора / авторов"></div>
+          <div class="form-row-2">
+            <div class="form-row"><label>Инв. номер *</label><input id="inventoryNumberInput" class="field-input" type="text" placeholder="INV-2026-001"></div>
+            <div class="form-row"><label>ББК *</label><input id="bbkCodeInput" class="field-input" type="text" placeholder="84(2Рос)"></div>
+          </div>
+          <input type="hidden" id="modalCellCode">
+          <button class="btn-add-book" onclick="saveBookToDb()"><i data-lucide="plus"></i> Поставить на полку</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ЗАДАЧИ ─── -->
+  <div id="tasks-screen" class="screen">
+    <div class="tasks-layout">
+      <div class="tasks-list-col">
+        <button class="btn-add-task-top" onclick="openAddTaskModal()"><i data-lucide="plus"></i> Новая задача</button>
+        <div class="task-section">
+          <div class="task-section-hdr personal-hdr" onclick="toggleSection('personalTasks')">
+            <span><i data-lucide="user"></i> Личные задачи</span><i data-lucide="chevron-down" class="chevron" id="chv-personalTasks"></i>
+          </div>
+          <div class="task-list" id="personalTasks"></div>
+        </div>
+        <div class="task-section">
+          <div class="task-section-hdr shared-hdr" onclick="toggleSection('sharedTasks')">
+            <span><i data-lucide="users"></i> Общие задачи</span><i data-lucide="chevron-down" class="chevron" id="chv-sharedTasks"></i>
+          </div>
+          <div class="task-list" id="sharedTasks"></div>
+        </div>
+      </div>
+
+      <div class="tasks-detail-col">
+        <div class="tasks-matrix-bar">
+          <div class="matrix-mini mm-red" onclick="filterTasksByQuad('q1')"><span>Q1</span><small>Важно·Срочно</small></div>
+          <div class="matrix-mini mm-blue" onclick="filterTasksByQuad('q2')"><span>Q2</span><small>Важно·Не срочно</small></div>
+          <div class="matrix-mini mm-yellow" onclick="filterTasksByQuad('q3')"><span>Q3</span><small>Не важно·Срочно</small></div>
+          <div class="matrix-mini mm-green" onclick="filterTasksByQuad('q4')"><span>Q4</span><small>Не важно·Не срочно</small></div>
+        </div>
+        <div class="task-detail-panel card" id="taskDetailPanel">
+          <div class="task-empty-state" id="taskEmptyState">
+            <i data-lucide="mouse-pointer-click"></i>
+            <p>Выберите задачу из списка слева</p>
+          </div>
+          <div id="taskDetailContent" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── КАЛЕНДАРЬ ─── -->
+  <div id="calendar-screen" class="screen">
+    <div class="calendar-layout">
+      <div class="cal-main">
+        <div class="cal-topbar card">
+          <div class="cal-nav">
+            <button class="cal-arrow" onclick="changeMonth(-1)" aria-label="Предыдущий месяц"><i data-lucide="chevron-left"></i></button>
+            <div class="cal-title-block">
+              <h2 id="calMonthTitle">Декабрь 2026</h2>
+              <span id="calTodayLabel">—</span>
+            </div>
+            <button class="cal-arrow" onclick="changeMonth(1)" aria-label="Следующий месяц"><i data-lucide="chevron-right"></i></button>
+          </div>
+          <button class="btn-today" onclick="goToday()">Сегодня</button>
+        </div>
+        <div class="cal-grid-wrap card">
+          <div class="cal-weekdays">
+            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+
+      <div class="cal-sidebar card">
+        <h3 class="panel-title"><i data-lucide="calendar-plus"></i> Новое мероприятие</h3>
+        <div class="cal-form">
+          <div class="form-row"><label>Название *</label><input id="evTitle" class="field-input" type="text" placeholder="Название мероприятия"></div>
+          <div class="form-row-2">
+            <div class="form-row"><label>Дата</label><input id="evDate" class="field-input" type="date"></div>
+            <div class="form-row"><label>Повтор</label>
+              <select id="evRecur" class="field-input">
+                <option value="none">Не повторять</option>
+                <option value="daily">Каждый день</option>
+                <option value="w1">Каждый понедельник</option>
+                <option value="w2">Каждый вторник</option>
+                <option value="w3">Каждую среду</option>
+                <option value="w4">Каждый четверг</option>
+                <option value="w5">Каждую пятницу</option>
+                <option value="w6">Каждую субботу</option>
+                <option value="w7">Каждое воскресенье</option>
+                <option value="monthly">Каждый месяц</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-row"><label>Начало</label><input id="evStart" class="field-input" type="time" value="10:00"></div>
+            <div class="form-row"><label>Конец</label><input id="evEnd" class="field-input" type="time" value="12:00"></div>
+          </div>
+          <hr class="panel-divider">
+          <div class="form-row"><label>Участников</label><input id="evParticipants" class="field-input" type="number" placeholder="0" min="0"></div>
+          <div class="form-row"><label>Ссылки</label>
+            <div id="evLinksList"></div>
+            <button class="btn-add-link" type="button" onclick="addEventLink()"><i data-lucide="plus"></i> Добавить ссылку</button>
+          </div>
+          <div class="form-row"><label>Описание</label><textarea id="evDesc" class="field-input" rows="3"></textarea></div>
+          <hr class="panel-divider">
+          <div class="form-row design-row">
+            <label>Дизайн</label>
+            <div class="color-pickers">
+              <div class="cp-item"><span>Фон</span><input type="color" id="evBgColor" value="#3b82f6"></div>
+              <div class="cp-item"><span>Акцент</span><input type="color" id="evAccentColor" value="#1d4ed8"></div>
+              <div class="cp-item"><span>Текст</span><input type="color" id="evTextColor" value="#ffffff"></div>
+            </div>
+          </div>
+          <div class="form-row"><label>Кто добавляет</label><input id="evAuthor" class="field-input" type="text" readonly></div>
+          <div class="form-row"><label>Уведомить за (дней)</label><input id="evNotifyDays" class="field-input" type="number" value="1" min="1" max="10"></div>
+          <button class="btn-add-event" onclick="saveCalendarEvent()"><i data-lucide="plus"></i> Добавить мероприятие</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ЧИТАТЕЛИ ─── -->
+  <div id="readers-screen" class="screen">
+    <div class="readers-topbar card">
+      <div class="search-wrap search-wrap-grow">
+        <i data-lucide="search" class="si"></i>
+        <input type="text" id="readersSearchInput" class="search-field" placeholder="Поиск по ФИО, телефону, книге…" oninput="filterReaders()">
+      </div>
+      <button class="btn-add-reader" onclick="openAddReaderModal()"><i data-lucide="user-plus"></i> Новый читатель</button>
+    </div>
+
+    <div class="readers-tabs">
+      <button class="rtab active" id="tab-readers" onclick="switchReadersTab('readers')"><i data-lucide="book-user"></i> Читатели</button>
+      <button class="rtab" id="tab-partners" onclick="switchReadersTab('partners')"><i data-lucide="handshake"></i> Партнёры</button>
+      <button class="rtab" id="tab-loans" onclick="switchReadersTab('loans')"><i data-lucide="book-open-check"></i> Выданные книги</button>
+    </div>
+
+    <div id="tab-content-readers"><div class="readers-grid" id="readersGrid"></div></div>
+    <div id="tab-content-partners" class="hidden"><div class="partners-grid" id="partnersGrid"></div></div>
+    <div id="tab-content-loans" class="hidden"><div class="loans-list" id="loansList"></div></div>
+  </div>
+
+  <!-- ─── ОТЧЁТНОСТЬ ─── -->
+  <div id="reports-screen" class="screen">
+    <div class="reports-topbar card">
+      <div>
+        <h2 class="screen-title"><i data-lucide="bar-chart-3"></i> Отчётность</h2>
+        <p class="date-label" id="reportDateLabel"></p>
+      </div>
+      <div class="report-date-pick">
+        <label>Дата записи</label>
+        <input type="date" id="reportDate" class="field-input field-input-narrow">
+      </div>
+    </div>
+
+    <div class="reports-inputs-grid">
+      <div class="card report-block">
+        <h3 class="rblock-title"><i data-lucide="footprints"></i> Посетители</h3>
+        <div class="form-row"><label>Количество за день</label><input type="number" id="visitorsCount" class="field-input big-input" placeholder="0" min="0"></div>
+        <div class="form-row"><label>Примечание</label><input type="text" id="visitorsNote" class="field-input" placeholder="необязательно"></div>
+      </div>
+
+      <div class="card report-block">
+        <h3 class="rblock-title"><i data-lucide="calendar-check"></i> Мероприятия <button class="btn-add-small" onclick="addEventRow()"><i data-lucide="plus"></i></button></h3>
+        <div id="eventRows">
+          <div class="event-row" data-idx="0">
+            <input class="field-input" type="text" placeholder="Название мероприятия">
+            <div class="event-row-times"><input class="field-input" type="time" value="10:00"><span>—</span><input class="field-input" type="time" value="12:00"></div>
+            <input class="field-input" type="number" placeholder="Участников" min="0">
+            <textarea class="field-input" rows="2" placeholder="Краткое описание мероприятия"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card report-block">
+        <h3 class="rblock-title"><i data-lucide="map"></i> Экскурсии <button class="btn-add-small" onclick="addExcursionRow()"><i data-lucide="plus"></i></button></h3>
+        <div id="excursionRows">
+          <div class="excursion-row" data-idx="0">
+            <div class="form-row-2">
+              <div class="form-row"><label>Детей</label><input class="field-input" type="number" placeholder="0" min="0"></div>
+              <div class="form-row"><label>Время прихода</label><input class="field-input" type="time" value="10:00"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-save-row">
+      <button class="btn-save-day" onclick="saveDayReport()"><i data-lucide="save"></i> Сохранить запись дня</button>
+    </div>
+
+    <div class="card report-gen-block">
+      <h3 class="rblock-title"><i data-lucide="file-bar-chart"></i> Сформировать отчёт</h3>
+      <div class="report-gen-controls">
+        <select id="reportPeriodType" class="field-input" onchange="updateReportPeriodOptions()">
+          <option value="month">За месяц</option>
+          <option value="quarter">За квартал</option>
+          <option value="halfyear">За полугодие</option>
+          <option value="year">За год</option>
+        </select>
+        <select id="reportPeriodValue" class="field-input"></select>
+        <select id="reportYear" class="field-input"><option>2026</option><option>2025</option><option>2024</option></select>
+        <button class="btn-generate" onclick="generateReport()"><i data-lucide="play"></i> Сформировать</button>
+      </div>
+      <div id="reportResult" class="hidden">
+        <div class="report-table-wrap">
+          <table class="report-table" id="reportTable">
+            <thead><tr><th>Период</th><th>Выдано книг</th><th>Посетители</th><th>Мероприятий / Участн.</th><th>Экскурсий / Посетит.</th></tr></thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+        <div class="report-export-btns">
+          <button class="btn-export" onclick="printReport()"><i data-lucide="printer"></i> Печать / PDF</button>
+          <button class="btn-export btn-csv" onclick="exportCsv()"><i data-lucide="download"></i> Скачать CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════ МОДАЛЬНОЕ ОКНО ВХОДА / РЕГИСТРАЦИИ (AUTH) ══════════ -->
+<div id="authModal" class="modal-backdrop mandatory hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3><i data-lucide="lock"></i> Вход в систему ЦДО</h3>
+    </div>
+    <div class="readers-tabs">
+      <button class="rtab active" id="authTabLogin" onclick="switchAuthTab('login')">Вход</button>
+      <button class="rtab" id="authTabRegister" onclick="switchAuthTab('register')">Регистрация</button>
+    </div>
+
+    <div id="authLoginForm">
+      <div class="form-row"><label>Email (логин)</label><input id="loginEmail" class="field-input" type="email" placeholder="name@example.com"></div>
+      <div class="form-row"><label>Пароль</label><input id="loginPassword" class="field-input" type="password" placeholder="••••••••"></div>
+      <div class="modal-actions">
+        <button class="btn-add" onclick="submitAuthLogin()"><i data-lucide="log-in"></i> Войти</button>
+      </div>
+    </div>
+
+    <div id="authRegisterForm" class="hidden">
+      <div class="form-row-2">
+        <div class="form-row"><label>Фамилия *</label><input id="regLast" class="field-input" type="text"></div>
+        <div class="form-row"><label>Имя *</label><input id="regFirst" class="field-input" type="text"></div>
+      </div>
+      <div class="form-row"><label>Должность *</label><input id="regPosition" class="field-input" type="text"></div>
+      <div class="form-row-2">
+        <div class="form-row"><label>Дата рождения *</label><input id="regBirth" class="field-input" type="date"></div>
+        <div class="form-row"><label>В штате с *</label><input id="regHireDate" class="field-input" type="date"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row"><label>Телефон *</label><input id="regPhone" class="field-input" type="text"></div>
+        <div class="form-row"><label>Email (логин) *</label><input id="regEmail" class="field-input" type="email"></div>
+      </div>
+      <div class="form-row"><label>Придумайте пароль *</label><input id="regPassword" class="field-input" type="password" placeholder="Минимум 6 символов"></div>
+      <div class="modal-actions">
+        <button class="btn-add" onclick="submitAuthRegister()"><i data-lucide="user-plus"></i> Создать аккаунт</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Остальные модалки -->
+<div id="eventViewModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeEventViewModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-header-left"><span class="modal-badge" id="evViewBadge">Мероприятие</span><h3 id="evViewTitle">—</h3></div>
+      <button class="modal-close" onclick="closeEventViewModal()">&times;</button>
+    </div>
+    <div id="evViewBody"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel btn-danger-outline" id="evDeleteBtn"><i data-lucide="trash-2"></i> Удалить</button>
+      <button class="btn-cancel" onclick="closeEventViewModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div id="readerModal" class="modal-backdrop hidden" onclick="closeReaderModal(event)">
+  <div class="modal-card modal-wide">
+    <div class="modal-header">
+      <div class="modal-header-left"><span class="modal-badge" id="readerModalBadge">Читатель</span><h3 id="readerModalTitle">—</h3></div>
+      <button class="modal-close" onclick="closeReaderModal()">&times;</button>
+    </div>
+    <div id="readerModalBody"></div>
+  </div>
+</div>
+
+<div id="addReaderModal" class="modal-backdrop hidden" onclick="closeAddReaderModal(event)">
+  <div class="modal-card">
+    <div class="modal-header"><h3>Новый читатель</h3><button class="modal-close" onclick="closeAddReaderModal()">&times;</button></div>
+    <div class="form-row-2">
+      <div class="form-row"><label>Фамилия *</label><input id="rLast" class="field-input" type="text"></div>
+      <div class="form-row"><label>Имя *</label><input id="rFirst" class="field-input" type="text"></div>
+    </div>
+    <div class="form-row"><label>Отчество</label><input id="rMiddle" class="field-input" type="text"></div>
+    <div class="form-row-2">
+      <div class="form-row"><label>Дата рождения</label><input id="rBirth" class="field-input" type="date"></div>
+      <div class="form-row"><label>Телефон</label><input id="rPhone" class="field-input" type="text"></div>
+    </div>
+    <div class="form-row"><label>Email</label><input id="rEmail" class="field-input" type="email"></div>
+    <div class="form-row"><label>Адрес</label><input id="rAddress" class="field-input" type="text"></div>
+    <div class="form-row"><label>Клубы</label><input id="rClubs" class="field-input" type="text"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddReaderModal()">Отмена</button>
+      <button class="btn-add" onclick="saveReader()"><i data-lucide="user-plus"></i> Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div id="addTaskModal" class="modal-backdrop hidden" onclick="closeAddTaskModal(event)">
+  <div class="modal-card">
+    <div class="modal-header"><h3>Новая задача</h3><button class="modal-close" onclick="closeAddTaskModal()">&times;</button></div>
+    <div class="form-row"><label>Название задачи *</label><input id="tTitle" class="field-input" type="text"></div>
+    <div class="form-row"><label>Описание</label><textarea id="tDesc" class="field-input" rows="3"></textarea></div>
+    <div class="form-row-2">
+      <div class="form-row"><label>Квадрант</label>
+        <select id="tQuad" class="field-input">
+          <option value="q1">Q1 — Важно · Срочно</option>
+          <option value="q2">Q2 — Важно · Не срочно</option>
+          <option value="q3">Q3 — Не важно · Срочно</option>
+          <option value="q4">Q4 — Не важно · Не срочно</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Тип</label>
+        <select id="tType" class="field-input"><option value="personal">Личная</option><option value="shared">Общая</option></select>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row"><label>Дата создания</label><input id="tCreated" class="field-input" type="date"></div>
+      <div class="form-row"><label>Дедлайн *</label><input id="tDue" class="field-input" type="date"></div>
+    </div>
+    <div class="form-row"><label>Исполнители</label><div class="assignee-checkboxes" id="assigneeCheckboxes"></div></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddTaskModal()">Отмена</button>
+      <button class="btn-add" onclick="saveTask()"><i data-lucide="plus"></i> Создать задачу</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module" src="firebase-init.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
